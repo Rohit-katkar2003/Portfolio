@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects — Rohit Katkar</title>
-  <meta name="description" content="Engineering case studies from Rohit Katkar: an enterprise RAG and Agentic AI platform, a P&amp;ID to 3D plant generation pipeline, and personal AI agent projects.">
+  <meta name="description" content="Engineering case studies from Rohit Katkar: an enterprise RAG and Agentic AI platform, a P&amp;ID to 3D plant generation pipeline, a LiDAR 3D reconstruction pipeline, and personal AI agent projects.">
   <meta name="author" content="Rohit Katkar">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
@@ -14,14 +14,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Rohit Katkar">
   <meta property="og:title" content="Projects — Rohit Katkar">
-  <meta property="og:description" content="Engineering case studies: enterprise RAG and Agentic AI, P&amp;ID to 3D plant generation, and personal AI agent projects.">
+  <meta property="og:description" content="Engineering case studies: enterprise RAG and Agentic AI, P&amp;ID to 3D plant generation, LiDAR 3D reconstruction, and personal AI agent projects.">
   <meta property="og:image" content="../assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Rohit Katkar — AI/ML Engineer">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Projects — Rohit Katkar">
-  <meta name="twitter:description" content="Engineering case studies: enterprise RAG and Agentic AI, P&amp;ID to 3D plant generation, and personal AI agent projects.">
+  <meta name="twitter:description" content="Engineering case studies: enterprise RAG and Agentic AI, P&amp;ID to 3D plant generation, LiDAR 3D reconstruction, and personal AI agent projects.">
   <meta name="twitter:image" content="../assets/og-image.png">
 
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -78,6 +78,33 @@
         <p>On top of retrieval, a LangGraph SQL agent translates natural-language questions into SQL, queries MySQL for live plant and equipment data, and merges those structured results with retrieved knowledge to generate reports. Conversation history, short-term memory, and long-term memory keep context across sessions.</p>
         <p>Guardrails validate inputs and outputs, protect against prompt injection and PII leakage, and check generated SQL before execution. LLM observability covers request tracing, latency, token usage, and retrieval and agent-step monitoring, which makes production failures debuggable instead of mysterious.</p>
 
+        <figure class="arch" aria-labelledby="sfc-arch">
+          <figcaption class="arch-caption" id="sfc-arch">
+            <span class="arch-caption-title">Request path</span>
+            <span class="arch-caption-sub">one question, from guardrail to streamed answer</span>
+          </figcaption>
+          <pre class="mermaid">
+flowchart TD
+  A("Browser &lt;br/&gt;POST /chat · SSE"):::slate --> B("Input guardrail&lt;br/&gt;length · injection · PII"):::rose
+  B --> C("Plant scope + mode router&lt;br/&gt;report · hybrid · parameter · basic"):::amber
+  C --> D("Document RAG&lt;br/&gt;BGE-M3 → Milvus → rerank"):::blue
+  C --> E("Live data (SQL agent)&lt;br/&gt;JSON plan → tag registry → ClickHouse"):::green
+  C --> F("Thinking agent (LangGraph)&lt;br/&gt;decompose → retrieve → reflect → synthesize"):::violet
+  D --> G("Output guardrail&lt;br/&gt;PII · canary · error masking"):::rose
+  E --> G
+  F --> G
+  G --> H("Stream + memory&lt;br/&gt;SSE · SQLite · Milvus chat memory"):::slate
+
+  classDef slate fill:{{slateBg}},stroke:{{slate}},color:{{text}},stroke-width:1.5px
+  classDef rose fill:{{roseBg}},stroke:{{rose}},color:{{text}},stroke-width:1.5px
+  classDef amber fill:{{amberBg}},stroke:{{amber}},color:{{text}},stroke-width:1.5px
+  classDef blue fill:{{blueBg}},stroke:{{blue}},color:{{text}},stroke-width:1.5px
+  classDef green fill:{{greenBg}},stroke:{{green}},color:{{text}},stroke-width:1.5px
+  classDef violet fill:{{violetBg}},stroke:{{violet}},color:{{text}},stroke-width:1.5px
+  linkStyle default stroke:{{line}},stroke-width:1.5px
+          </pre>
+        </figure>
+
         <h3>Outcome</h3>
         <p>The platform runs in production across more than ten plants. Qwen3 8B AWQ is served with vLLM, production APIs run on FastAPI, and Redis, multithreading, and AWS handle scalable request processing. The system gives engineers a single place to ask questions, pull live data, and generate reports without switching tools.</p>
         <p class="note">Internal production system — no public repository.</p>
@@ -94,9 +121,74 @@
         <h3>Approach</h3>
         <p>I built an end-to-end pipeline that turns a P&amp;ID image into structured JSON and then into a 3D plant model. The first stage was data: custom annotation workflows and training runs for YOLOv8 and Faster R-CNN across more than 40 symbol classes. The second stage reconstructed piping topology from the detected symbols and connections using graph-based methods — BFS/DFS traversal, adjacency matrix modeling, and spatial clustering — so the output reflected how the plant was actually connected, not just where symbols happened to sit. The final stage used Blender Python to generate the 3D model from that structured representation.</p>
 
+        <figure class="arch" aria-labelledby="pid-arch">
+          <figcaption class="arch-caption" id="pid-arch">
+            <span class="arch-caption-title">Pipeline</span>
+            <span class="arch-caption-sub">one P&amp;ID image to a 3D plant model</span>
+          </figcaption>
+          <pre class="mermaid">
+flowchart TD
+  A("Browser&lt;br/&gt;POST JSON: image, size, strategy"):::slate --> B("FastAPI routes&lt;br/&gt;/3d_converter · /3d_rerender"):::amber
+  B --> C("ML detection&lt;br/&gt;figure crop → YOLOv10 → Faster R-CNN ×3&lt;br/&gt;SAM → text mask → pipe trace"):::blue
+  C --> D("Graph + routing&lt;br/&gt;components = nodes · pipes = edges&lt;br/&gt;standard · diagonal · L/Z/U · Dijkstra"):::green
+  D --> E("Blender (subprocess)&lt;br/&gt;GLB assets → floors → pipe curves → hops"):::violet
+  E --> F("Output&lt;br/&gt;plant.glb"):::slate
+
+  classDef slate fill:{{slateBg}},stroke:{{slate}},color:{{text}},stroke-width:1.5px
+  classDef amber fill:{{amberBg}},stroke:{{amber}},color:{{text}},stroke-width:1.5px
+  classDef blue fill:{{blueBg}},stroke:{{blue}},color:{{text}},stroke-width:1.5px
+  classDef green fill:{{greenBg}},stroke:{{green}},color:{{text}},stroke-width:1.5px
+  classDef violet fill:{{violetBg}},stroke:{{violet}},color:{{text}},stroke-width:1.5px
+  linkStyle default stroke:{{line}},stroke-width:1.5px
+          </pre>
+        </figure>
+
         <h3>Outcome</h3>
         <p>Inference APIs run on FastAPI and AWS EC2. The pipeline reduced manual modeling effort by approximately 70%, turning a slow drafting task into a review-and-correct workflow.</p>
         <p class="note">Internal production system — no public repository or demo.</p>
+      </article>
+
+      <article class="project" id="lidar-3d-reconstruction" aria-labelledby="recon-title">
+        <p class="label">3D Vision / Reconstruction</p>
+        <h2 id="recon-title">LiDAR Scan to Textured 3D Mesh</h2>
+        <p class="tech">Python · Open3D · PyTorch · Depth Anything 3 · OpenCV · CUDA · iPhone LiDAR / ARKit</p>
+
+        <h3>The problem</h3>
+        <p>Photogrammetry pipelines like COLMAP recover camera poses and depth from images alone. That works, but it is slow, fragile on textureless surfaces, and adds a structure-from-motion stage that can fail before reconstruction even begins. An iPhone Pro already ships a LiDAR sensor, and ARKit already tracks the camera, so the poses and metric depth are available at capture time.</p>
+
+        <h3>Approach</h3>
+        <p>I built a reconstruction pipeline that takes a scan folder — RGB frames, EXR depth maps, and ARKit camera-to-world poses — and produces a cleaned, textured mesh. There is no COLMAP and no SfM stage: poses come from ARKit and depth from LiDAR.</p>
+        <p>The design decision that mattered most was making the pipeline scale-aware. A scene profile stage samples the depth maps, measures the median working distance, and derives every length in the pipeline from it — TSDF voxel size, depth clipping range, flying-pixel threshold, hole radius, pose-jump limit. A 12 m corridor scanned from 1.2 m gets close-range parameters instead of numbers tuned for a room.</p>
+        <p>From there the pipeline filters blurry frames and pose jumps, optionally refines poses with quaternion smoothing or Open3D point-to-plane ICP, and optionally fuses monocular Depth Anything 3 predictions with LiDAR using a robust affine fit. Depth is cleaned with a confidence mask and a flying-pixel test, upsampled with an edge-aware guided filter, and integrated into a Tensor VoxelBlockGrid TSDF before marching cubes extracts the mesh. The mesh stage crops geometry the cameras never saw, removes small components, fills measured planar gaps on floors and ceilings, smooths, and decimates. The texture stage unwraps the mesh into charts, selects the best visible frame per face using a depth gate and a normal-angle test, bakes the atlas, inpaints the seams, and exports GLB and OBJ.</p>
+
+        <figure class="arch" aria-labelledby="recon-arch">
+          <figcaption class="arch-caption" id="recon-arch">
+            <span class="arch-caption-title">Pipeline</span>
+            <span class="arch-caption-sub">one scan folder to a textured mesh, no SfM stage</span>
+          </figcaption>
+          <pre class="mermaid">
+flowchart TD
+  A("Scan folder&lt;br/&gt;RGB · EXR depth · ARKit poses"):::slate --> B("Load + scene profile&lt;br/&gt;pair by filename · derive scale from d50"):::blue
+  B --> C("Filter + refine&lt;br/&gt;sharpness · pose jump · SLERP · ICP · DA3"):::amber
+  C --> D("TSDF fusion&lt;br/&gt;confidence → flying-pixel clean → guided upsample&lt;br/&gt;VoxelBlockGrid → marching cubes"):::green
+  D --> E("Mesh clean&lt;br/&gt;camera crop · components · holes · planar gaps&lt;br/&gt;Taubin · decimate"):::violet
+  E --> F("Texture bake&lt;br/&gt;chart UV unwrap → top-K frames&lt;br/&gt;depth-gated bake → inpaint"):::rose
+  F --> G("Output&lt;br/&gt;fused_tsdf_mesh.ply · mesh_clean.ply · GLB / OBJ"):::slate
+
+  classDef slate fill:{{slateBg}},stroke:{{slate}},color:{{text}},stroke-width:1.5px
+  classDef blue fill:{{blueBg}},stroke:{{blue}},color:{{text}},stroke-width:1.5px
+  classDef amber fill:{{amberBg}},stroke:{{amber}},color:{{text}},stroke-width:1.5px
+  classDef green fill:{{greenBg}},stroke:{{green}},color:{{text}},stroke-width:1.5px
+  classDef violet fill:{{violetBg}},stroke:{{violet}},color:{{text}},stroke-width:1.5px
+  classDef rose fill:{{roseBg}},stroke:{{rose}},color:{{text}},stroke-width:1.5px
+  linkStyle default stroke:{{line}},stroke-width:1.5px
+          </pre>
+        </figure>
+
+        <h3>Outcome</h3>
+        <p>The result is a single command that turns a raw iPhone scan into a textured GLB that opens in a browser. Every stage is guarded: the frame filter never drops more than 40% of frames, the depth refiner falls back to LiDAR when its fit error is too high, TSDF fusion falls back from the Tensor backend to the legacy volume, and the texture bake refuses to run without a CUDA GPU rather than producing a silently wrong atlas.</p>
+        <p class="metric">No SfM stage · every scale parameter derived from the scan · one command from scan folder to textured GLB</p>
+        <p class="note">No public repository.</p>
       </article>
 
       <article class="project" id="data-analyst" aria-labelledby="analyst-title">
@@ -143,6 +235,8 @@
       <a href="https://huggingface.co/Rohit-Katkar2003" target="_blank" rel="noopener noreferrer">Hugging Face</a>
     </div>
   </footer>
+  <script src="../assets/js/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/diagrams.js"></script>
   <script src="../assets/js/main.js"></script>
 </body>
 </html>

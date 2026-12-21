@@ -71,6 +71,96 @@
           <p>This piece is still being written. It will cover how the retrieval layer is split across plant-specific and global vector databases, how RBAC-aware filtering and query routing work together, how the LangGraph SQL agent combines structured and unstructured data, and what it takes to add guardrails and observability to a production LLM system.</p>
         </div>
 
+        <figure class="arch" aria-labelledby="sfc-arch">
+          <figcaption class="arch-caption" id="sfc-arch">
+            <span class="arch-caption-title">Request path</span>
+            <span class="arch-caption-sub">one question, from guardrail to streamed answer</span>
+          </figcaption>
+          <ol class="arch-stages">
+            <li class="arch-stage" data-tone="slate">
+              <span class="arch-step">01</span>
+              <div class="arch-card">
+                <p class="arch-name">Browser</p>
+                <p class="arch-desc">POST /chat · Server-Sent Events stream</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="rose">
+              <span class="arch-step">02</span>
+              <div class="arch-card">
+                <p class="arch-name">Input guardrail</p>
+                <p class="arch-desc">Length limit · prompt-injection patterns · PII redaction before any model or database call</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="amber">
+              <span class="arch-step">03</span>
+              <div class="arch-card">
+                <p class="arch-name">Plant scope + mode router</p>
+                <p class="arch-desc">Resolve plant IDs and permissions, then choose the path for the question</p>
+                <div class="arch-branches">
+                  <span class="arch-pill" data-tone="amber">report</span>
+                  <span class="arch-pill" data-tone="amber">hybrid</span>
+                  <span class="arch-pill" data-tone="amber">parameter</span>
+                  <span class="arch-pill" data-tone="amber">basic</span>
+                </div>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="blue">
+              <span class="arch-step">04</span>
+              <div class="arch-card">
+                <p class="arch-name">Document RAG</p>
+                <p class="arch-desc">BGE-M3 dense + sparse → Milvus hybrid search → reranker → neighbour chunks</p>
+                <div class="arch-branches">
+                  <span class="arch-pill" data-tone="blue">per-plant collections</span>
+                  <span class="arch-pill" data-tone="blue">global collection</span>
+                  <span class="arch-pill" data-tone="blue">keyword index</span>
+                </div>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="green">
+              <span class="arch-step">05</span>
+              <div class="arch-card">
+                <p class="arch-name">Live data (SQL agent)</p>
+                <p class="arch-desc">The LLM writes a JSON plan; Python resolves tags and builds SQL over ClickHouse time series</p>
+                <div class="arch-branches">
+                  <span class="arch-pill" data-tone="green">no free-form SQL</span>
+                  <span class="arch-pill" data-tone="green">30-day window</span>
+                  <span class="arch-pill" data-tone="green">120-day cap</span>
+                </div>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="violet">
+              <span class="arch-step">06</span>
+              <div class="arch-card">
+                <p class="arch-name">Thinking agent (LangGraph)</p>
+                <p class="arch-desc">decompose → retrieve documents + live tags → reflect → synthesize report</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="rose">
+              <span class="arch-step">07</span>
+              <div class="arch-card">
+                <p class="arch-name">Output guardrail</p>
+                <p class="arch-desc">PII redaction across stream chunks · canary check · errors masked</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="slate">
+              <span class="arch-step">08</span>
+              <div class="arch-card">
+                <p class="arch-name">Stream + memory</p>
+                <p class="arch-desc">SSE to client · SQLite history · Milvus long-term chat memory</p>
+              </div>
+            </li>
+          </ol>
+          <div class="arch-stores">
+            <span class="arch-stores-label">Stores</span>
+            <span class="arch-store">Milvus</span>
+            <span class="arch-store">MySQL</span>
+            <span class="arch-store">ClickHouse</span>
+            <span class="arch-store">Redis</span>
+            <span class="arch-store">SQLite</span>
+            <span class="arch-store">Langfuse</span>
+          </div>
+        </figure>
+
         <p>If you’d like to talk about this work in the meantime, <a href="../../say-hi/">say hi</a>.</p>
 
         <a class="back" href="../">← All writing</a>

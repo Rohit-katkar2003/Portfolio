@@ -71,6 +71,68 @@
           <p>This piece is still being written. It will cover the annotation workflow, the trade-offs between YOLOv8 and Faster R-CNN across more than 40 symbol classes, how piping topology is reconstructed with BFS/DFS and adjacency matrices, and how the structured output becomes a 3D plant model through Blender Python.</p>
         </div>
 
+        <figure class="arch" aria-labelledby="pid-arch">
+          <figcaption class="arch-caption" id="pid-arch">
+            <span class="arch-caption-title">Pipeline</span>
+            <span class="arch-caption-sub">one P&amp;ID image to a 3D plant model</span>
+          </figcaption>
+          <ol class="arch-stages">
+            <li class="arch-stage" data-tone="slate">
+              <span class="arch-step">01</span>
+              <div class="arch-card">
+                <p class="arch-name">Browser</p>
+                <p class="arch-desc">POST JSON: image path, plant width and height, routing strategy</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="amber">
+              <span class="arch-step">02</span>
+              <div class="arch-card">
+                <p class="arch-name">FastAPI routes</p>
+                <p class="arch-desc">/3d_converter for the full run · /3d_rerender for a cached fast path</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="blue">
+              <span class="arch-step">03</span>
+              <div class="arch-card">
+                <p class="arch-name">ML detection</p>
+                <p class="arch-desc">figure crop → YOLOv10 → Faster R-CNN ×3 → SAM masks → text masking → pipe tracing</p>
+                <div class="arch-branches">
+                  <span class="arch-pill" data-tone="blue">tiled inference</span>
+                  <span class="arch-pill" data-tone="blue">NMS</span>
+                  <span class="arch-pill" data-tone="blue">multiscale valves</span>
+                </div>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="green">
+              <span class="arch-step">04</span>
+              <div class="arch-card">
+                <p class="arch-name">Graph + routing</p>
+                <p class="arch-desc">Components become nodes, pipes become edges; each pipe connects to its two nearest components</p>
+                <div class="arch-branches">
+                  <span class="arch-pill" data-tone="green">standard</span>
+                  <span class="arch-pill" data-tone="green">diagonal</span>
+                  <span class="arch-pill" data-tone="green">L / Z / U</span>
+                  <span class="arch-pill" data-tone="green">Dijkstra</span>
+                </div>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="violet">
+              <span class="arch-step">05</span>
+              <div class="arch-card">
+                <p class="arch-name">Blender (subprocess)</p>
+                <p class="arch-desc">Import GLB assets → assign floors → draw pipe curves → add over-pipe hops → export</p>
+              </div>
+            </li>
+            <li class="arch-stage" data-tone="slate">
+              <span class="arch-step">06</span>
+              <div class="arch-card">
+                <p class="arch-name">Output</p>
+                <p class="arch-desc">plant.glb, viewable in the browser</p>
+              </div>
+            </li>
+          </ol>
+        </figure>
+
         <p>If you’d like to talk about this work in the meantime, <a href="../../say-hi/">say hi</a>.</p>
 
         <a class="back" href="../">← All writing</a>

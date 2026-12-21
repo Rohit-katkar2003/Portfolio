@@ -1,6 +1,6 @@
 # Rohit Katkar — personal site
 
-A small, static portfolio for an AI/ML engineer. Five main pages (plus two draft article placeholders), one stylesheet, a small vanilla script, no framework, no build step, and no external requests. The design is editorial: warm paper tones, a serif display face, restrained color, and a lot of whitespace.
+A small, static portfolio for an AI/ML engineer. Five main pages (plus three draft article placeholders), one stylesheet, a small vanilla script, a self-hosted Mermaid build for the project diagrams, no framework, no build step, and no external requests. The design is editorial: warm paper tones, a serif display face, restrained color, and a lot of whitespace.
 
 ## Pages
 
@@ -13,6 +13,7 @@ A small, static portfolio for an AI/ML engineer. Five main pages (plus two draft
 | `/say-hi/` | `say-hi/index.html` |
 | `/writing/enterprise-rag-agentic-ai/` | `writing/enterprise-rag-agentic-ai/index.html` (draft) |
 | `/writing/pid-to-3d/` | `writing/pid-to-3d/index.html` (draft) |
+| `/writing/lidar-3d-reconstruction/` | `writing/lidar-3d-reconstruction/index.html` (draft) |
 
 ## Structure
 
@@ -24,11 +25,14 @@ A small, static portfolio for an AI/ML engineer. Five main pages (plus two draft
 ├── writing/
 │   ├── index.html
 │   ├── enterprise-rag-agentic-ai/index.html
-│   └── pid-to-3d/index.html
+│   ├── pid-to-3d/index.html
+│   └── lidar-3d-reconstruction/index.html
 ├── say-hi/index.html
 ├── assets/
 │   ├── css/style.css
 │   ├── js/main.js             # theme toggle + home-page role rotator
+│   ├── js/diagrams.js         # Mermaid render + theme re-render
+│   ├── js/vendor/             # self-hosted Mermaid 11 (MIT)
 │   ├── fonts/                 # self-hosted Newsreader + Inter (subset to site text)
 │   ├── favicon.svg
 │   └── og-image.png
@@ -73,14 +77,16 @@ No environment variables, redirects, or build plugins are required.
 - **Canonical URLs.** Each page has a commented placeholder in `<head>`. Once the domain is known, replace it with a real `<link rel="canonical" href="https://…">`.
 - **Open Graph image.** `og:image` currently uses a relative path so the site works without a domain. For the most reliable social previews, change it to an absolute URL after deployment.
 - **Email.** The site uses `katkarrohit203@gmail.com`, matching the résumé PDF in `Resume/`. Update the `mailto:` links and contact copy if the address changes.
-- **Draft articles.** The two writing entries are explicitly marked as drafts. Replace the placeholder pages with real articles when they are ready, and remove `noindex` from those pages at that point.
+- **Draft articles.** The three writing entries are explicitly marked as drafts. Replace the placeholder pages with real articles when they are ready, and remove `noindex` from those pages at that point.
 
 ## Notes
 
 - **Fonts.** Newsreader and Inter are self-hosted as WOFF2 subsets under `assets/fonts/`, trimmed to the characters used on the site (the italic Newsreader face is trimmed to the subtitle only). Both are licensed under the SIL Open Font License 1.1; see `assets/fonts/OFL.txt`. If you add copy with characters outside the current set, regenerate the subsets with `pyftsubset` or re-download the full fonts.
-- **JavaScript.** Minimal vanilla JavaScript in `assets/js/main.js` for the theme toggle and the home-page role rotator. A tiny inline script in each `<head>` applies a saved theme before paint to avoid a flash. No framework, no dependencies, and no network calls.
+- **JavaScript.** Minimal vanilla JavaScript in `assets/js/main.js` for the theme toggle and the home-page role rotator. `assets/js/diagrams.js` renders the Mermaid diagrams on the projects page and re-renders them when the theme changes. A tiny inline script in each `<head>` applies a saved theme before paint to avoid a flash. No framework, no build step, and no network calls.
 - **Dark mode.** Follows `prefers-color-scheme` by default. The header toggle overrides it and stores the choice in `localStorage` under `theme`.
+- **Architecture diagrams.** The projects page uses Mermaid flowcharts inside `<pre class="mermaid">` blocks. The source uses `{{token}}` placeholders for colors; `assets/js/diagrams.js` fills them from a light/dark palette before rendering, so the diagram follows the theme. Edit the flowchart text in `projects/index.html` to change a diagram. The draft article pages still use the `.arch` component in `assets/css/style.css`: a numbered stage timeline with six color tones, branch pills, and an optional stores strip. To add a stage there, copy an `<li class="arch-stage" data-tone="…">` block and choose a tone: `blue`, `violet`, `amber`, `green`, `rose`, or `slate`.
+- **Mermaid.** Mermaid 11 is self-hosted at `assets/js/vendor/mermaid.min.js` (MIT; see `mermaid.LICENSE`) and loaded only on the projects page. It is about 3.5 MB, so keep it off pages that do not need diagrams.
 - **Dynamic role.** The home subtitle rotates through the roles listed in the `data-roles` attribute in `index.html`. Edit that attribute to change them; the initial text is the first role.
 - **Motion.** A short page-load fade and a subtle role crossfade; both are disabled under `prefers-reduced-motion`.
 - **Accessibility.** Skip link, semantic landmarks, visible focus states, `aria-current` on the active nav item, and a logical heading order.
-- **Performance.** No external requests, no images on the pages, preloaded fonts, a single stylesheet, and one small local script.
+- **Performance.** No external requests, no images on the pages, preloaded fonts, a single stylesheet, and small local scripts. Mermaid is loaded only on the projects page.

@@ -42,6 +42,27 @@
   --accent-soft: rgba(31, 78, 140, 0.38);
   --selection: #e6ddc9;
 
+  /* Architecture diagram palette */
+  --arch-panel: #fbf9f4;
+  --arch-blue: #2c6285;
+  --arch-blue-bg: #e9f1f6;
+  --arch-blue-line: #c3d8e4;
+  --arch-violet: #6b4f9e;
+  --arch-violet-bg: #efeaf7;
+  --arch-violet-line: #d8cdec;
+  --arch-amber: #9a5f1f;
+  --arch-amber-bg: #f7eee1;
+  --arch-amber-line: #ecd9bf;
+  --arch-green: #3c6f4a;
+  --arch-green-bg: #e8f1e9;
+  --arch-green-line: #c8ddcc;
+  --arch-rose: #9c4453;
+  --arch-rose-bg: #f8e9ec;
+  --arch-rose-line: #eed2d7;
+  --arch-slate: #4f5d6b;
+  --arch-slate-bg: #eceff1;
+  --arch-slate-line: #d3d9de;
+
   --max-width: 720px;
   --gutter: 24px;
 }
@@ -55,6 +76,26 @@
     --accent: #a8c0e4;
     --accent-soft: rgba(168, 192, 228, 0.4);
     --selection: #35312a;
+
+    --arch-panel: #1a1916;
+    --arch-blue: #8fc3e0;
+    --arch-blue-bg: #17262f;
+    --arch-blue-line: #2a4353;
+    --arch-violet: #b9a3e6;
+    --arch-violet-bg: #241d33;
+    --arch-violet-line: #3a3050;
+    --arch-amber: #e0b077;
+    --arch-amber-bg: #2e2418;
+    --arch-amber-line: #4a3a24;
+    --arch-green: #93c9a1;
+    --arch-green-bg: #1a2a1e;
+    --arch-green-line: #2a4030;
+    --arch-rose: #e3a0ac;
+    --arch-rose-bg: #2f1d22;
+    --arch-rose-line: #4a2c33;
+    --arch-slate: #a9b6c2;
+    --arch-slate-bg: #1e2429;
+    --arch-slate-line: #333c44;
   }
 }
 
@@ -67,6 +108,26 @@
   --accent: #a8c0e4;
   --accent-soft: rgba(168, 192, 228, 0.4);
   --selection: #35312a;
+
+  --arch-panel: #1a1916;
+  --arch-blue: #8fc3e0;
+  --arch-blue-bg: #17262f;
+  --arch-blue-line: #2a4353;
+  --arch-violet: #b9a3e6;
+  --arch-violet-bg: #241d33;
+  --arch-violet-line: #3a3050;
+  --arch-amber: #e0b077;
+  --arch-amber-bg: #2e2418;
+  --arch-amber-line: #4a3a24;
+  --arch-green: #93c9a1;
+  --arch-green-bg: #1a2a1e;
+  --arch-green-line: #2a4030;
+  --arch-rose: #e3a0ac;
+  --arch-rose-bg: #2f1d22;
+  --arch-rose-line: #4a2c33;
+  --arch-slate: #a9b6c2;
+  --arch-slate-bg: #1e2429;
+  --arch-slate-line: #333c44;
 }
 
 :root[data-theme="light"] {
@@ -391,7 +452,8 @@ hr {
   color: var(--muted);
 }
 
-.label {
+p.label,
+span.label {
   display: block;
   margin: 0 0 0.75rem;
   font-family: "Inter", system-ui, sans-serif;
@@ -476,6 +538,232 @@ hr {
   margin-top: 1.5rem;
   font-size: 14px;
   color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Architecture diagrams
+   -------------------------------------------------------------------------- */
+
+.arch {
+  margin: 2.5rem 0;
+  padding: 1.5rem 1.4rem 1.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--arch-panel);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.arch-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.arch-caption-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.arch-caption-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.arch-stages {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arch-stages::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 15px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--arch-blue),
+    var(--arch-violet),
+    var(--arch-amber),
+    var(--arch-green),
+    var(--arch-rose)
+  );
+  opacity: 0.5;
+}
+
+.arch-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  padding: 5px 0;
+}
+
+.arch-step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--bg);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.arch-card {
+  padding: 0.7rem 0.95rem 0.75rem;
+  border: 1px solid var(--tone-line);
+  border-left: 3px solid var(--tone);
+  border-radius: 8px;
+  background: var(--tone-bg);
+}
+
+.arch-name {
+  margin: 0;
+  max-width: none;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.arch-desc {
+  margin: 0.15rem 0 0;
+  max-width: none;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.arch-branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0.55rem;
+}
+
+.arch-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid var(--tone-line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--tone);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.arch-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.arch-stores-label {
+  margin-right: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.arch-store {
+  padding: 1px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.arch .mermaid {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: "Inter", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+  overflow-x: auto;
+}
+
+.arch .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  /* Keep wide diagrams legible: use their natural width and let the
+     panel scroll horizontally instead of shrinking the labels. */
+  .arch .mermaid svg {
+    width: var(--diagram-width, 100%) !important;
+    max-width: none !important;
+  }
+}
+
+.arch [data-tone="blue"] {
+  --tone: var(--arch-blue);
+  --tone-bg: var(--arch-blue-bg);
+  --tone-line: var(--arch-blue-line);
+}
+
+.arch [data-tone="violet"] {
+  --tone: var(--arch-violet);
+  --tone-bg: var(--arch-violet-bg);
+  --tone-line: var(--arch-violet-line);
+}
+
+.arch [data-tone="amber"] {
+  --tone: var(--arch-amber);
+  --tone-bg: var(--arch-amber-bg);
+  --tone-line: var(--arch-amber-line);
+}
+
+.arch [data-tone="green"] {
+  --tone: var(--arch-green);
+  --tone-bg: var(--arch-green-bg);
+  --tone-line: var(--arch-green-line);
+}
+
+.arch [data-tone="rose"] {
+  --tone: var(--arch-rose);
+  --tone-bg: var(--arch-rose-bg);
+  --tone-line: var(--arch-rose-line);
+}
+
+.arch [data-tone="slate"] {
+  --tone: var(--arch-slate);
+  --tone-bg: var(--arch-slate-bg);
+  --tone-line: var(--arch-slate-line);
 }
 
 /* --------------------------------------------------------------------------
@@ -697,6 +985,30 @@ hr {
     padding-top: 3rem;
   }
 
+  .arch {
+    margin: 2rem 0;
+    padding: 1.15rem 1rem 1.05rem;
+  }
+
+  .arch-stage {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .arch-stages::before {
+    left: 13px;
+  }
+
+  .arch-step {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
+  }
+
+  .arch-card {
+    padding: 0.6rem 0.8rem 0.65rem;
+  }
+
   .contact-list li {
     grid-template-columns: 1fr;
     gap: 2px;
@@ -750,5 +1062,9 @@ hr {
 
   a {
     text-decoration: underline;
+  }
+
+  .arch {
+    break-inside: avoid;
   }
 }
